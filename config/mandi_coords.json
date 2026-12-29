@@ -1,0 +1,116 @@
+{
+  "mandis": [
+    {
+      "canonical_name": "Lucknow Mandi",
+      "district": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.8467,
+      "lon": 80.9462,
+      "aliases": ["lucknow", "lucknow mandi", "lko mandi", "lucknow(apmc)", "lucknow apmc", "lucknw"]
+    },
+    {
+      "canonical_name": "Kanpur Mandi",
+      "district": "Kanpur Nagar",
+      "state": "Uttar Pradesh",
+      "lat": 26.4499,
+      "lon": 80.3319,
+      "aliases": ["kanpur", "kanpur(grain)", "kanpur mandi", "kanpur apmc", "knp", "kanpur nagar"]
+    },
+    {
+      "canonical_name": "Unnao Mandi",
+      "district": "Unnao",
+      "state": "Uttar Pradesh",
+      "lat": 26.5393,
+      "lon": 80.4878,
+      "aliases": ["unnao", "unnao mandi", "unao", "unnao apmc", "unnao(apmc)"]
+    },
+    {
+      "canonical_name": "Barabanki Mandi",
+      "district": "Barabanki",
+      "state": "Uttar Pradesh",
+      "lat": 26.9268,
+      "lon": 81.1834,
+      "aliases": ["barabanki", "bara banki", "barabanki mandi", "barabanki(apmc)", "bbk mandi"]
+    },
+    {
+      "canonical_name": "Sitapur Mandi",
+      "district": "Sitapur",
+      "state": "Uttar Pradesh",
+      "lat": 27.5619,
+      "lon": 80.6824,
+      "aliases": ["sitapur", "sitapur mandi", "sita pur", "sitapur(apmc)"]
+    },
+    {
+      "canonical_name": "Agra Mandi",
+      "district": "Agra",
+      "state": "Uttar Pradesh",
+      "lat": 27.1767,
+      "lon": 78.0081,
+      "aliases": ["agra", "agra mandi", "agra(apmc)", "agra sabzi mandi", "agra apmc"]
+    },
+    {
+      "canonical_name": "Varanasi Mandi",
+      "district": "Varanasi",
+      "state": "Uttar Pradesh",
+      "lat": 25.3176,
+      "lon": 82.9739,
+      "aliases": ["varanasi", "banaras", "varanasi mandi", "varanasi(apmc)", "varanasi(grain)", "benaras"]
+    },
+    {
+      "canonical_name": "Prayagraj Mandi",
+      "district": "Prayagraj",
+      "state": "Uttar Pradesh",
+      "lat": 25.4358,
+      "lon": 81.8463,
+      "aliases": ["prayagraj", "allahabad", "prayagraj mandi", "allahabad mandi", "allahabad(apmc)", "prayagraj apmc"]
+    },
+    {
+      "canonical_name": "Meerut Mandi",
+      "district": "Meerut",
+      "state": "Uttar Pradesh",
+      "lat": 28.9845,
+      "lon": 77.7064,
+      "aliases": ["meerut", "meerut mandi", "meerut(apmc)", "merut", "meerut apmc"]
+    },
+    {
+      "canonical_name": "Bareilly Mandi",
+      "district": "Bareilly",
+      "state": "Uttar Pradesh",
+      "lat": 28.3670,
+      "lon": 79.4304,
+      "aliases": ["bareilly", "bareli", "bareilly mandi", "bareilly(apmc)", "bareilly apmc"]
+    },
+    {
+      "canonical_name": "Nashik Mandi",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "lat": 19.9975,
+      "lon": 73.7898,
+      "aliases": ["nashik", "nasik", "lasalgaon", "nashik apmc", "nashik mandi"]
+    },
+    {
+      "canonical_name": "Pune Mandi",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.5204,
+      "lon": 73.8567,
+      "aliases": ["pune", "pune apmc", "pune mandi", "pune(gultekdi)", "poona"]
+    },
+    {
+      "canonical_name": "Ludhiana Mandi",
+      "district": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.9010,
+      "lon": 75.8573,
+      "aliases": ["ludhiana", "ludhiana mandi", "ludhiana apmc", "ludhiana(grain)"]
+    },
+    {
+      "canonical_name": "Amritsar Mandi",
+      "district": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.6340,
+      "lon": 74.8723,
+      "aliases": ["amritsar", "amritsar mandi", "amritsar apmc", "amritsar(grain)"]
+    }
+  ]
+}

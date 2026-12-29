@@ -1,0 +1,83 @@
+{
+  "Wheat": [
+    "wheat",
+    "gehun",
+    "gehu",
+    "wheat(faq)",
+    "wheat - faq",
+    "wheat (dara)",
+    "wheat dara",
+    "lokwan wheat",
+    "sharbati wheat",
+    "wheat(lokwan)",
+    "wheet"
+  ],
+  "Potato": [
+    "potato",
+    "alu",
+    "aloo",
+    "potatoes",
+    "potato (red)",
+    "potato(white)",
+    "pototo",
+    "potato(desi)",
+    "potato - faq"
+  ],
+  "Onion": [
+    "onion",
+    "pyaz",
+    "pyaaz",
+    "onions",
+    "onion(red)",
+    "onion (nasik)",
+    "red onion",
+    "oninon",
+    "onion big"
+  ],
+  "Tomato": [
+    "tomato",
+    "tamatar",
+    "tomatoes",
+    "tomato(hybrid)",
+    "tomato (local)",
+    "tomato - desi",
+    "tomatto"
+  ],
+  "Paddy": [
+    "paddy",
+    "paddy(dhan)(common)",
+    "paddy(dhan)(basmati)",
+    "paddy (dhan)",
+    "dhan",
+    "paddy common",
+    "paddy-common",
+    "rice paddy"
+  ],
+  "Mustard": [
+    "mustard",
+    "sarson",
+    "sarso",
+    "mustard(seed)",
+    "mustard seed",
+    "rapeseed & mustard",
+    "mustrd"
+  ],
+  "Arhar Dal": [
+    "arhar",
+    "arhar (tur/red gram)(whole)",
+    "tur",
+    "arhar dal(tur)",
+    "red gram",
+    "arhar(whole)",
+    "pigeon pea"
+  ],
+  "Chana": [
+    "chana",
+    "gram",
+    "bengal gram(gram)(whole)",
+    "chickpea",
+    "chana(desi)",
+    "gram whole",
+    "kala chana"
+  ]
+}

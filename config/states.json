@@ -1,0 +1,25 @@
+{
+  "states": [
+    {
+      "name": "Uttar Pradesh",
+      "slug": "uttar_pradesh",
+      "api_name": "Uttar Pradesh",
+      "enabled_default": true,
+      "region": "North"
+    },
+    {
+      "name": "Maharashtra",
+      "slug": "maharashtra",
+      "api_name": "Maharashtra",
+      "enabled_default": false,
+      "region": "West"
+    },
+    {
+      "name": "Punjab",
+      "slug": "punjab",
+      "api_name": "Punjab",
+      "enabled_default": false,
+      "region": "North"
+    }
+  ]
+}

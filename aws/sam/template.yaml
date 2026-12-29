@@ -1,0 +1,131 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Mandi Price Intelligence Pipeline (S3 + Lambda + EventBridge + SNS + CloudWatch + Budget Alert)
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Globally unique S3 bucket name for raw/curated/quarantine lakehouse zones
+  DataGovApiKey:
+    Type: String
+    NoEcho: true
+    Description: Free API key from data.gov.in
+  AlertEmail:
+    Type: String
+    Description: Email address for pipeline failure, late-data, and billing alerts
+  MonthlyBudgetUsd:
+    Type: Number
+    Default: 5
+    Description: AWS monthly budget threshold (USD) for Day-1 billing alert
+
+Resources:
+  MandiLakehouseBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref BucketName
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      LifecycleConfiguration:
+        Rules:
+          - Id: ArchiveOldRawData
+            Status: Enabled
+            Prefix: raw/
+            Transitions:
+              - StorageClass: STANDARD_IA
+                TransitionInDays: 30
+              - StorageClass: GLACIER_IR
+                TransitionInDays: 120
+          - Id: ExpireTempArtifacts
+            Status: Enabled
+            Prefix: athena-results/
+            ExpirationInDays: 14
+
+  AlertTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: mandi-pipeline-alerts
+      Subscription:
+        - Endpoint: !Ref AlertEmail
+          Protocol: email
+
+  DailyIngestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: mandi-daily-ingest
+      Runtime: python3.12
+      Handler: mandi_pipeline.ingest.lambda_handler.lambda_handler
+      CodeUri: ../../src/
+      Timeout: 120
+      MemorySize: 256
+      Environment:
+        Variables:
+          STORAGE_MODE: aws
+          S3_BUCKET: !Ref BucketName
+          DEFAULT_STATE: Uttar Pradesh
+          DATA_GOV_API_KEY: !Ref DataGovApiKey
+          SNS_ALERT_TOPIC_ARN: !Ref AlertTopic
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref BucketName
+        - SNSPublishMessagePolicy:
+            TopicName: !GetAtt AlertTopic.TopicName
+      Events:
+        DailySchedule:
+          Type: Schedule
+          Properties:
+            # 01:00 UTC = 06:30 AM IST daily
+            Schedule: cron(0 1 * * ? *)
+            Input: '{"state": "Uttar Pradesh"}'
+
+  IngestErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: mandi-ingest-lambda-errors
+      AlarmDescription: Triggers SNS alert if daily mandi ingestion Lambda fails
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref DailyIngestFunction
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 1
+      Threshold: 1
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      AlarmActions:
+        - !Ref AlertTopic
+
+  MonthlyBillingBudget:
+    Type: AWS::Budgets::Budget
+    Properties:
+      Budget:
+        BudgetName: mandi-pipeline-monthly-cap
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit:
+          Amount: !Ref MonthlyBudgetUsd
+          Unit: USD
+      NotificationsWithSubscribers:
+        - Notification:
+            NotificationType: ACTUAL
+            ComparisonOperator: GREATER_THAN
+            Threshold: 80
+            ThresholdType: PERCENTAGE
+          Subscribers:
+            - SubscriptionType: EMAIL
+              Address: !Ref AlertEmail
+
+Outputs:
+  LakehouseBucketName:
+    Value: !Ref MandiLakehouseBucket
+  AlertTopicArn:
+    Value: !Ref AlertTopic
+  IngestLambdaArn:
+    Value: !GetAtt DailyIngestFunction.Arn

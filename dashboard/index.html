@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mandi Price Intelligence Pipeline</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">MP</div>
+        <div>
+          <h1>Mandi Price Intelligence</h1>
+          <p class="subtitle">Daily Agmarknet crop rates, anomaly alerts, nearby arbitrage &amp; data engineering observability</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill" id="engineBadge">Engine: --</span>
+        <span class="pill pill-accent" id="dateBadge">Latest: --</span>
+        <button class="btn btn-secondary" id="refreshBtn" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <section class="filters-bar">
+      <div class="filter-group">
+        <label for="commoditySelect">Crop (Commodity)</label>
+        <select id="commoditySelect"></select>
+      </div>
+      <div class="filter-group">
+        <label for="marketSelect">Mandi</label>
+        <select id="marketSelect"></select>
+      </div>
+      <div class="filter-group">
+        <label for="daysSelect">Trend Window</label>
+        <select id="daysSelect">
+          <option value="21">Last 21 days</option>
+          <option value="45" selected>Last 45 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="signalSelect">Alert Filter</label>
+        <select id="signalSelect">
+          <option value="ALL" selected>Spikes &amp; Drops</option>
+          <option value="SPIKE">Spikes Only (+15%)</option>
+          <option value="DROP">Drops Only (-15%)</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <article class="kpi-card">
+        <span class="kpi-label">Sudden Price Spikes</span>
+        <strong class="kpi-value text-up" id="kpiSpikes">--</strong>
+        <span class="kpi-sub">≥ +15% vs 7-day rolling avg</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Sudden Price Drops</span>
+        <strong class="kpi-value text-down" id="kpiDrops">--</strong>
+        <span class="kpi-sub">≤ −15% vs 7-day rolling avg</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Better Nearby Mandis</span>
+        <strong class="kpi-value text-info" id="kpiNearby">--</strong>
+        <span class="kpi-sub" id="kpiAvgGain">Avg extra gain: -- /qtl</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Bad Records Quarantined</span>
+        <strong class="kpi-value text-warn" id="kpiQuarantine">--</strong>
+        <span class="kpi-sub" id="kpiDedup">Duplicates dropped: --</span>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Athena Scan Reduction</span>
+        <strong class="kpi-value text-good" id="kpiSavings">--</strong>
+        <span class="kpi-sub" id="kpiPartitions">Partitioned Parquet vs CSV</span>
+      </article>
+    </section>
+
+    <section class="charts-grid">
+      <article class="panel panel-wide">
+        <div class="panel-header">
+          <div>
+            <h2 id="trendTitle">Modal Price Trend vs 7-Day Average</h2>
+            <p class="panel-sub">Includes Open-Meteo daily rainfall overlay to spot weather-driven shocks</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Quarantine Rule Breakdown</h2>
+            <p class="panel-sub">Invalid prices blocked from curated layer</p>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="dqChart"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="alertsTab" type="button">Sudden Spikes &amp; Drops</button>
+        <button class="tab-btn" data-tab="nearbyTab" type="button">Better Nearby Mandis</button>
+        <button class="tab-btn" data-tab="quarantineTab" type="button">Quarantine Sample</button>
+        <button class="tab-btn" data-tab="healthTab" type="button">Pipeline &amp; Cost Metrics</button>
+      </div>
+
+      <div id="alertsTab" class="tab-pane active">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Mandi</th>
+                <th>Crop</th>
+                <th>Modal (₹/qtl)</th>
+                <th>7d Avg (₹)</th>
+                <th>vs 7d Avg</th>
+                <th>Signal</th>
+                <th>Rain (mm)</th>
+                <th>Best Nearby</th>
+              </tr>
+            </thead>
+            <tbody id="alertsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="nearbyTab" class="tab-pane">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>From Mandi</th>
+                <th>Crop</th>
+                <th>Current Rate (₹/qtl)</th>
+                <th>Sell At (Better Mandi)</th>
+                <th>Nearby Rate (₹/qtl)</th>
+                <th>Extra Gain (₹/qtl)</th>
+                <th>Distance</th>
+              </tr>
+            </thead>
+            <tbody id="nearbyBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="quarantineTab" class="tab-pane">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Raw Mandi</th>
+                <th>Raw Crop</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Modal</th>
+                <th>DQ Reasons</th>
+              </tr>
+            </thead>
+            <tbody id="quarantineBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="healthTab" class="tab-pane">
+        <div class="metrics-split">
+          <div class="metric-box">
+            <h3>Latest ETL Run Summary</h3>
+            <dl id="runSummaryList" class="kv-list"></dl>
+          </div>
+          <div class="metric-box">
+            <h3>Storage &amp; Athena Cost Comparison</h3>
+            <dl id="costSummaryList" class="kv-list"></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Mandi Price Intelligence Pipeline • Local Pandas/PyArrow/DuckDB mode • Ready for AWS Lambda + S3 + Glue + Athena + SNS
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
